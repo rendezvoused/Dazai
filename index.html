@@ -115,6 +115,32 @@
     100% { transform: translateY(-110px); opacity: 0; }
   }
 
+  /* Efecto MODO NOCHE: entra de izquierda a derecha */
+  @keyframes enterFromLeft {
+    0% {
+      opacity: 0;
+      transform: translateX(-70px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Efecto MODO DÍA: sube con enfoque sutil tipo póster editorial */
+  @keyframes dayReveal {
+    0% {
+      opacity: 0;
+      transform: translateY(42px) scale(0.96);
+      filter: blur(6px) drop-shadow(-8px -4px 0 var(--burgundy)) saturate(0.7) brightness(0.86) contrast(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0px) drop-shadow(-8px -4px 0 var(--burgundy)) saturate(0.7) brightness(0.86) contrast(0.95);
+    }
+  }
+
   /* ================= LÍNEAS Y FORMAS DE FONDO (SVG) ================= */
   .bg-lines {
     position: absolute;
@@ -248,7 +274,15 @@
     filter: drop-shadow(-8px -4px 0 var(--burgundy)) saturate(0.62) brightness(0.78) contrast(1.02);
   }
 
- .user-pill {
+  .character-wrap img.anim-night {
+    animation: enterFromLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .character-wrap img.anim-day {
+    animation: dayReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .user-pill {
     position: absolute;
     left: 27%;
     bottom: 24%;
@@ -258,7 +292,7 @@
     font-size: clamp(9px, 0.9vw, 12px);
     padding: 6px 12px;
     border: 1px solid var(--ui-border);
-    z-index: 7; /* Adelante del personaje */
+    z-index: 7;
     white-space: nowrap;
   }
 
@@ -338,7 +372,7 @@
     object-fit: cover;
     filter: grayscale(100%) contrast(1.1);
     display: block;
-    transition: filter 0.35s ease, transform 0.35s ease;
+    transition: filter 0.35s ease, transform 0.35s ease, opacity 0.25s ease;
   }
 
   .share-thumb:hover img {
@@ -644,7 +678,6 @@
     animation: eqBar 4.4s ease-in-out infinite 0.25s;
   }
 
-  /* Cuando la música está sonando, se aceleran y se iluminan */
   .signal-bars.active span:nth-child(1) {
     animation-duration: 0.75s;
     background: var(--burgundy);
@@ -987,9 +1020,9 @@
     </div>
 
     <div class="share-grid">
-      <div class="share-thumb"><img src="https://u.cubeupload.com/xGabriela17/RYU3.png" alt="thumb 1"></div>
-      <div class="share-thumb"><img src="https://u.cubeupload.com/xGabriela17/RYU1.png" alt="thumb 2"></div>
-      <div class="share-thumb"><img src="https://u.cubeupload.com/xGabriela17/RYU2.png" alt="thumb 3"></div>
+      <div class="share-thumb"><img class="gallery-img" src="https://u.cubeupload.com/xGabriela17/RYU3.png" alt="thumb 1"></div>
+      <div class="share-thumb"><img class="gallery-img" src="https://u.cubeupload.com/xGabriela17/RYU1.png" alt="thumb 2"></div>
+      <div class="share-thumb"><img class="gallery-img" src="https://u.cubeupload.com/xGabriela17/RYU2.png" alt="thumb 3"></div>
     </div>
 
     <div class="share-footer">
@@ -1005,7 +1038,7 @@
 
   <!-- Personaje principal izquierda -->
   <div class="character-wrap">
-    <img src="https://u.cubeupload.com/xGabriela17/asdfasdf.png" alt="Character">
+    <img id="mainCharImg" class="anim-night" src="https://u.cubeupload.com/xGabriela17/asdfasdf.png" alt="Character">
   </div>
 
   <div class="user-pill">ɴᴏ ʟɪɢʜᴛ ʟᴇғᴛ ɪɴsɪᴅᴇ</div>
@@ -1096,11 +1129,49 @@
 </div>
 
 <script>
-  // Botón de Modo Nocturno / Día
+  // Botón de Modo Nocturno / Día + cambio de imagen principal y galería
   const themeToggle = document.getElementById('themeToggle');
+  const mainCharImg = document.getElementById('mainCharImg');
+  const galleryImgs = document.querySelectorAll('.gallery-img');
+
+  const NIGHT_IMG = 'https://u.cubeupload.com/xGabriela17/asdfasdf.png';
+  const DAY_IMG = 'https://u.cubeupload.com/xGabriela17/JugadordeVoleiboldeM.png';
+
+  const NIGHT_GALLERY = [
+    'https://u.cubeupload.com/xGabriela17/RYU3.png',
+    'https://u.cubeupload.com/xGabriela17/f79RYU1.png',
+    'https://u.cubeupload.com/xGabriela17/RYU2.png'
+  ];
+
+  const DAY_GALLERY = [
+    'https://u.cubeupload.com/xGabriela17/RYU4.png',
+    'https://u.cubeupload.com/xGabriela17/RYU6.png',
+    'https://u.cubeupload.com/xGabriela17/RYU5.png'
+  ];
+
+  function triggerCharAnim(cls) {
+    mainCharImg.classList.remove('anim-night', 'anim-day');
+    void mainCharImg.offsetWidth; // Reinicia la animación CSS
+    mainCharImg.classList.add(cls);
+  }
+
   themeToggle.addEventListener('click', () => {
     const isDark = document.body.classList.toggle('dark-mode');
     themeToggle.textContent = isDark ? 'LIGHT' : 'DARK';
+
+    // Cambia imagen principal
+    mainCharImg.src = isDark ? NIGHT_IMG : DAY_IMG;
+    triggerCharAnim(isDark ? 'anim-night' : 'anim-day');
+
+    // Cambia las 3 imágenes de la galería con fade suave
+    const targetGallery = isDark ? NIGHT_GALLERY : DAY_GALLERY;
+    galleryImgs.forEach((img, i) => {
+      img.style.opacity = '0';
+      setTimeout(() => {
+        img.src = targetGallery[i];
+        img.style.opacity = '1';
+      }, 150);
+    });
   });
 
   function openModal(id) {
