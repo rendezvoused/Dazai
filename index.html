@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Virtual Picture — [DAZAI]</title>
+<title>[DAZAI]</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
     --bg: #151619;
     --card-bg: #202227;
     --ink: #e2e4e8;
-    --ui-border: #3f434e;   /* Bordes más sutiles en modo nocturno */
+    --ui-border: #3f434e;
     --bar-bg: #0b0c0e;
     --bar-text: #e2e4e8;
     --burgundy: #8a0f28;
@@ -256,7 +256,7 @@
     z-index: 7;
   }
 
-  /* ================= VENTANA GALERÍA ARRIBA DERECHA ================= */
+  /* ================= VENTANA GALERÍA ARRIBA DERECHA (AJUSTADA) ================= */
   .share-card {
     position: absolute;
     top: 3%;
@@ -271,15 +271,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 14px;
+    padding: 8px 16px 6px;
     font-size: clamp(10px, 0.95vw, 13px);
     font-weight: 500;
   }
 
-  .share-header .arrows {
+  .share-header .nav-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 3px;
   }
 
   .arrow-btn {
@@ -292,11 +292,17 @@
     font-size: 9px;
   }
 
+  .nav-bar {
+    width: 38px;
+    height: 16px;
+    background: var(--bar-bg);
+  }
+
   .share-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    padding: 4px 18px 10px;
+    padding: 2px 16px 10px;
   }
 
   .share-thumb {
@@ -323,7 +329,7 @@
   .share-footer {
     display: flex;
     justify-content: space-between;
-    padding: 4px 12px;
+    padding: 4px 14px;
     border-top: var(--border-thin);
     font-size: 9px;
     color: var(--muted);
@@ -332,17 +338,19 @@
 
   .command-tag {
     position: absolute;
-    right: 12%;
-    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -30px;
     background: var(--card-bg);
     border: var(--border-thin);
-    padding: 3px 12px;
-    font-size: clamp(16px, 2vw, 26px);
+    padding: 2px 16px;
+    font-size: clamp(16px, 2vw, 25px);
     font-weight: 400;
     font-style: italic;
     letter-spacing: 0.06em;
     color: var(--ink);
     z-index: 7;
+    white-space: nowrap;
   }
 
   /* ================= VENTANA CENTRAL LOADING (FLOTANTE) ================= */
@@ -628,8 +636,8 @@
     z-index: 7;
   }
 
-  /* ================= MÓVIL (VERTICAL FULLSCREEN SIN BORDES) ================= */
-  @media (max-width: 768px) and (orientation: portrait) {
+  /* ================= MÓVIL (VERTICAL FULLSCREEN SIN BORDES, INCLUSO EN MODO PC) ================= */
+  @media (max-width: 768px) and (orientation: portrait), (orientation: portrait) and (max-device-width: 768px) {
     .bg-lines, .signal-bars, .b-dot, .k-dot {
       display: none;
     }
@@ -655,9 +663,14 @@
       font-size: 11px;
     }
 
+    .nav-bar {
+      width: 26px;
+      height: 14px;
+    }
+
     .share-grid {
       gap: 6px;
-      padding: 4px 12px 8px;
+      padding: 2px 12px 8px;
     }
 
     .share-footer {
@@ -666,10 +679,9 @@
     }
 
     .command-tag {
-      right: 10px;
       bottom: -18px;
       font-size: 13px;
-      padding: 2px 10px;
+      padding: 2px 12px;
     }
 
     .character-wrap {
@@ -761,7 +773,7 @@
   <div class="b-block" style="left: 36%; top: 5%; width: 11%; height: 22%;"></div>
   <div class="b-block" style="left: 31%; bottom: 0; width: 25%; height: 28%;"></div>
   <div class="k-block" style="right: 0; top: 18%; width: 2.8%; height: 15%;"></div>
-  <div class="k-block" style="right: 12%; top: 14%; width: 28%; height: 16%;"></div>
+  <div class="k-block" style="right: 12%; top: 18%; width: 24%; height: 13%;"></div>
 
   <!-- Contornos finos bordó y negros -->
   <div class="k-outline" style="left: 32%; top: 10%; width: 12%; height: 26%;"></div>
@@ -791,15 +803,18 @@
     </div>
   </div>
 
-  <!-- Ventana galería arriba derecha (blur al hover en las 3 fotos) -->
+  <!-- Ventana galería arriba derecha (ajustada a tu referencia) -->
   <div class="share-card">
     <div class="share-header">
-      <div class="arrows">
+      <div class="nav-group">
         <div class="arrow-btn">◀</div>
-        <div class="arrow-btn" style="width: 34px;"></div>
+        <div class="nav-bar"></div>
       </div>
       <span>リュウ</span>
-      <div class="arrow-btn">▶</div>
+      <div class="nav-group">
+        <div class="nav-bar"></div>
+        <div class="arrow-btn">▶</div>
+      </div>
     </div>
 
     <div class="share-grid">
