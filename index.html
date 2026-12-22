@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Virtual Picture — [DAZAI]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    cursor: var(--cursor-default);
+  }
+
+  :root {
+    --bg: #8e9196;
+    --card-bg: #dcdfe1;
+    --ink: #0a0a0a;
+    --ui-border: #0a0a0a;
+    --bar-bg: #0a0a0a;
+    --bar-text: #d6d8db;
+    --burgundy: #6e081c;
+    --burgundy-dark: #450411;
+    --muted: #525252;
+    --line-color: #0a0a0a;
+    --border-thin: 1.5px solid var(--ui-border);
+    --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2 L18 10 L10 12 L8 19 Z' fill='%230a0a0a' stroke='%23e5e7eb' stroke-width='1.5' stroke-linejoin='miter'/%3E%3C/svg%3E") 3 2, auto;
+    --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2 L18 10 L10 12 L8 19 Z' fill='%236e081c' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='miter'/%3E%3C/svg%3E") 3 2, pointer;
+  }
+
+  /* ================= MODO NOCTURNO (PRINCIPAL) ================= */
+  body.dark-mode {
+    --bg: #151619;
+    --card-bg: #202227;
+    --ink: #e2e4e8;
+    --ui-border: #3f434e;   /* Bordes más sutiles en modo nocturno */
+    --bar-bg: #0b0c0e;
+    --bar-text: #e2e4e8;
+    --burgundy: #8a0f28;
+    --muted: #9fa4ad;
+    --line-color: #363942;
+    --border-thin: 1.5px solid var(--ui-border);
+  }
+
+  a, button, .file-row, .share-thumb, .progress-wrap, .theme-btn {
+    cursor: var(--cursor-pointer) !important;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .canvas {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    transition: background-color 0.3s ease;
+  }
+
+  /* ================= ANIMACIONES ================= */
+  @keyframes floatWindow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-9px); }
+  }
+
+  @keyframes loadingDots {
+    0%   { content: ""; }
+    25%  { content: "."; }
+    50%  { content: ".."; }
+    75%  { content: "..."; }
+    100% { content: ""; }
+  }
+
+  @keyframes eqBar {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.35); }
+  }
+
+  @keyframes riseUp {
+    0%   { transform: translateY(0px); opacity: 0; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translateY(-110px); opacity: 0; }
+  }
+
+  /* ================= LÍNEAS Y FORMAS DE FONDO (SVG) ================= */
+  .bg-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .bg-lines line {
+    stroke: var(--line-color);
+    transition: stroke 0.3s ease;
+  }
+
+  .b-block {
+    position: absolute;
+    background: var(--burgundy);
+    z-index: 1;
+  }
+
+  .k-block {
+    position: absolute;
+    background: var(--bar-bg);
+    z-index: 1;
+  }
+
+  .b-outline {
+    position: absolute;
+    border: 1.5px solid var(--burgundy);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .k-outline {
+    position: absolute;
+    border: 1.5px solid var(--line-color);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .b-dot, .k-dot {
+    position: absolute;
+    border-radius: 50%;
+    z-index: 3;
+    pointer-events: none;
+    animation: riseUp 7s ease-in-out infinite;
+  }
+
+  .b-dot { background: var(--burgundy); }
+  .k-dot { background: var(--ink); }
+
+  /* ================= BARRA SUPERIOR IZQUIERDA ================= */
+  .top-window-bar {
+    position: absolute;
+    top: 3%;
+    left: 2%;
+    background: var(--bar-bg);
+    color: var(--bar-text);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 12px;
+    font-size: clamp(11px, 1.15vw, 15px);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    z-index: 6;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .top-window-bar .meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(10px, 1vw, 13px);
+  }
+
+  .theme-btn {
+    background: var(--burgundy);
+    color: #fff;
+    border: none;
+    padding: 3px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+  }
+
+  .theme-btn:hover {
+    opacity: 0.85;
+  }
+
+  .win-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    background: var(--bar-text);
+    color: var(--bar-bg);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* ================= PERSONAJE IZQUIERDA ================= */
+  .character-wrap {
+    position: absolute;
+    left: 5%;
+    bottom: 0;
+    width: 44%;
+    height: 92%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .character-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: bottom left;
+    display: block;
+    filter: drop-shadow(-8px -4px 0 var(--burgundy)) saturate(0.7) brightness(0.86) contrast(0.95);
+    transition: filter 0.3s ease;
+  }
+
+  body.dark-mode .character-wrap img {
+    filter: drop-shadow(-8px -4px 0 var(--burgundy)) saturate(0.62) brightness(0.78) contrast(1.02);
+  }
+
+  .user-pill {
+    position: absolute;
+    left: 27%;
+    bottom: 33%;
+    background: var(--bar-bg);
+    color: var(--bar-text);
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(9px, 0.9vw, 12px);
+    padding: 6px 12px;
+    border: 1px solid var(--ui-border);
+    z-index: 7;
+    white-space: nowrap;
+  }
+
+  .a-man-box {
+    position: absolute;
+    left: 4.5%;
+    bottom: 9%;
+    background: var(--card-bg);
+    border: var(--border-thin);
+    padding: 8px 14px;
+    font-size: clamp(18px, 2.5vw, 34px);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    z-index: 7;
+  }
+
+  /* ================= VENTANA GALERÍA ARRIBA DERECHA ================= */
+  .share-card {
+    position: absolute;
+    top: 3%;
+    right: 2%;
+    width: clamp(270px, 36vw, 480px);
+    background: var(--card-bg);
+    border: var(--border-thin);
+    z-index: 6;
+  }
+
+  .share-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    font-size: clamp(10px, 0.95vw, 13px);
+    font-weight: 500;
+  }
+
+  .share-header .arrows {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .arrow-btn {
+    width: 18px;
+    height: 16px;
+    background: var(--bar-bg);
+    color: var(--bar-text);
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+  }
+
+  .share-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 4px 18px 10px;
+  }
+
+  .share-thumb {
+    aspect-ratio: 1 / 1;
+    background: #1a1a1a;
+    border: var(--border-thin);
+    overflow: hidden;
+  }
+
+  .share-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.1);
+    display: block;
+    transition: filter 0.3s ease, transform 0.3s ease;
+  }
+
+  .share-thumb:hover img {
+    filter: grayscale(100%) contrast(1.1) blur(3.5px);
+    transform: scale(1.06);
+  }
+
+  .share-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 12px;
+    border-top: var(--border-thin);
+    font-size: 9px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .command-tag {
+    position: absolute;
+    right: 12%;
+    bottom: -24px;
+    background: var(--card-bg);
+    border: var(--border-thin);
+    padding: 3px 12px;
+    font-size: clamp(16px, 2vw, 26px);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    z-index: 7;
+  }
+
+  /* ================= VENTANA CENTRAL LOADING (FLOTANTE) ================= */
+  .loading-card {
+    position: absolute;
+    left: 44%;
+    top: 39%;
+    width: clamp(215px, 21.5vw, 285px);
+    background: var(--card-bg);
+    border: 1.5px solid var(--ui-border);
+    z-index: 6;
+    box-shadow: 6px 6px 0 rgba(110, 8, 28, 0.45);
+    animation: floatWindow 4.2s ease-in-out infinite;
+  }
+
+  .loading-card:hover {
+    animation-play-state: paused;
+  }
+
+  .loading-bar {
+    background: var(--bar-bg);
+    color: var(--bar-text);
+    padding: 12px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(11px, 1.1vw, 14px);
+    letter-spacing: 0.06em;
+  }
+
+  .loading-bar .dots::after {
+    content: "";
+    animation: loadingDots 1.6s steps(4, end) infinite;
+  }
+
+  .info-row {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--ui-border);
+    font-size: clamp(11.5px, 1.15vw, 15px);
+    font-weight: 500;
+  }
+
+  .file-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ui-border);
+    transition: background 0.2s ease;
+  }
+
+  .file-row:last-child {
+    border-bottom: none;
+  }
+
+  .file-row:hover {
+    background: rgba(110, 8, 28, 0.2);
+  }
+
+  .file-icon {
+    width: 30px;
+    height: 22px;
+    border: 1.5px solid var(--ui-border);
+    border-radius: 2px;
+    position: relative;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .file-icon::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -1.5px;
+    width: 12px;
+    height: 4px;
+    border: 1.5px solid var(--ui-border);
+    border-bottom: none;
+    background: var(--card-bg);
+  }
+
+  .file-meta strong {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .file-meta span {
+    display: block;
+    font-size: 8.5px;
+    color: var(--muted);
+  }
+
+  /* ================= VENTANAS MODALES (A LA DERECHA + ARRASTRABLES) ================= */
+  .modal-card {
+    position: fixed;
+    left: 72%;
+    top: 56%;
+    transform: translate(-50%, -50%) scale(0.92);
+    width: min(90vw, 310px);
+    background: var(--card-bg);
+    border: 1.5px solid var(--ui-border);
+    box-shadow: 8px 8px 0 rgba(110, 8, 28, 0.55);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .modal-card.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .modal-card.dragging {
+    transition: none;
+  }
+
+  .modal-bar {
+    background: var(--bar-bg);
+    color: var(--bar-text);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .modal-bar:active {
+    cursor: grabbing;
+  }
+
+  .modal-close {
+    background: var(--bar-text);
+    color: var(--bar-bg);
+    border: none;
+    width: 18px;
+    height: 18px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  /* Reproductor */
+  .track-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .track-artist {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 8px;
+    border: 1.5px solid var(--ui-border);
+    background: rgba(128, 128, 128, 0.35);
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--burgundy);
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .play-btn {
+    background: var(--bar-bg);
+    color: var(--bar-text);
+    border: 1px solid var(--ui-border);
+    padding: 6px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+  }
+
+  .play-btn:hover {
+    background: var(--burgundy);
+    border-color: var(--burgundy);
+    color: #fff;
+  }
+
+  .time-readout {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--ink);
+  }
+
+  /* Links */
+  .link-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .link-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: var(--ink);
+    border: 1.5px solid var(--ui-border);
+    padding: 8px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .link-item:hover {
+    background: var(--burgundy);
+    color: #fff;
+    border-color: var(--burgundy);
+  }
+
+  /* ================= BARRAS DE ESTADO (LENTAS) Y UNSTABLE ================= */
+  .signal-bars {
+    position: absolute;
+    right: 6%;
+    bottom: 13%;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    z-index: 5;
+  }
+
+  .signal-bars span {
+    width: clamp(12px, 1.4vw, 18px);
+    border: 1.5px solid var(--ui-border);
+    background: var(--card-bg);
+    transform-origin: bottom center;
+  }
+
+  .signal-bars span:nth-child(1) {
+    height: 42px;
+    animation: eqBar 3.8s ease-in-out infinite 0s;
+  }
+
+  .signal-bars span:nth-child(2) {
+    height: 68px;
+    background: var(--bar-bg);
+    border-color: var(--ui-border);
+    animation: eqBar 3.2s ease-in-out infinite 0.5s;
+  }
+
+  .signal-bars span:nth-child(3) {
+    height: 96px;
+    background: var(--burgundy);
+    border-color: var(--burgundy);
+    animation: eqBar 4.4s ease-in-out infinite 0.25s;
+  }
+
+  .unstable-box {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    background: var(--card-bg);
+    border-top: 1.5px solid var(--ui-border);
+    border-left: 1.5px solid var(--ui-border);
+    padding: 8px 22px;
+    font-size: clamp(22px, 3vw, 42px);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    z-index: 7;
+  }
+
+  /* ================= MÓVIL (VERTICAL FULLSCREEN SIN BORDES) ================= */
+  @media (max-width: 768px) and (orientation: portrait) {
+    .bg-lines, .signal-bars, .b-dot, .k-dot {
+      display: none;
+    }
+
+    .top-window-bar {
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      justify-content: space-between;
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+
+    .share-card {
+      top: 48px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+    }
+
+    .share-header {
+      padding: 6px 12px;
+      font-size: 11px;
+    }
+
+    .share-grid {
+      gap: 6px;
+      padding: 4px 12px 8px;
+    }
+
+    .share-footer {
+      font-size: 8px;
+      padding: 4px 10px;
+    }
+
+    .command-tag {
+      right: 10px;
+      bottom: -18px;
+      font-size: 13px;
+      padding: 2px 10px;
+    }
+
+    .character-wrap {
+      left: -10%;
+      bottom: 0;
+      width: 72%;
+      height: 56%;
+      z-index: 3;
+    }
+
+    .loading-card {
+      left: auto;
+      right: 12px;
+      top: 45%;
+      width: 50%;
+      z-index: 6;
+      box-shadow: 4px 4px 0 rgba(110, 8, 28, 0.4);
+    }
+
+    .loading-bar {
+      padding: 8px 10px;
+      font-size: 10px;
+    }
+
+    .info-row {
+      padding: 6px 10px;
+      font-size: 10px;
+    }
+
+    .file-row {
+      padding: 7px 10px;
+      gap: 8px;
+    }
+
+    .file-icon {
+      width: 22px;
+      height: 16px;
+    }
+
+    .file-meta strong {
+      font-size: 9px;
+    }
+
+    .file-meta span {
+      font-size: 7px;
+    }
+
+    .modal-card {
+      left: 50%;
+      top: 52%;
+    }
+
+    .user-pill {
+      left: 12px;
+      bottom: 12.5%;
+      font-size: 9px;
+      padding: 4px 9px;
+    }
+
+    .a-man-box {
+      left: 12px;
+      bottom: 3%;
+      font-size: 18px;
+      padding: 5px 11px;
+    }
+
+    .unstable-box {
+      font-size: 20px;
+      padding: 5px 12px;
+    }
+  }
+</style>
+</head>
+<body class="dark-mode">
+
+<div class="canvas">
+  <!-- Líneas radiales editoriales (SVG) -->
+  <svg class="bg-lines" viewBox="0 0 1000 562" preserveAspectRatio="none">
+    <line x1="330" y1="205" x2="0" y2="30" stroke-width="1"/>
+    <line x1="330" y1="205" x2="290" y2="0" stroke-width="1"/>
+    <line x1="330" y1="205" x2="540" y2="0" stroke-width="1"/>
+    <line x1="330" y1="205" x2="660" y2="320" stroke-width="1"/>
+    <line x1="330" y1="205" x2="0" y2="490" stroke-width="1"/>
+    <line x1="650" y1="150" x2="880" y2="0" stroke-width="1"/>
+    <line x1="650" y1="150" x2="1000" y2="210" stroke-width="1"/>
+  </svg>
+
+  <!-- Bloques bordó y negros decorativos -->
+  <div class="b-block" style="left: 36%; top: 5%; width: 11%; height: 22%;"></div>
+  <div class="b-block" style="left: 31%; bottom: 0; width: 25%; height: 28%;"></div>
+  <div class="k-block" style="right: 0; top: 18%; width: 2.8%; height: 15%;"></div>
+  <div class="k-block" style="right: 12%; top: 14%; width: 28%; height: 16%;"></div>
+
+  <!-- Contornos finos bordó y negros -->
+  <div class="k-outline" style="left: 32%; top: 10%; width: 12%; height: 26%;"></div>
+  <div class="b-outline" style="left: 52%; top: 12%; width: 5%; height: 15%;"></div>
+  <div class="k-outline" style="left: 41%; top: 34%; width: 24%; height: 48%;"></div>
+  <div class="k-outline" style="left: 46%; bottom: 5%; width: 22%; height: 24%;"></div>
+  <div class="b-outline" style="right: 16%; bottom: 16%; width: 9%; height: 16%;"></div>
+
+  <!-- Puntitos bordó y negros subiendo -->
+  <div class="b-dot" style="left: 1%; top: 22%; width: 20px; height: 20px; animation-duration: 9s; animation-delay: 0s;"></div>
+  <div class="k-dot" style="left: 28%; top: 28%; width: 10px; height: 10px; animation-duration: 6.5s; animation-delay: 1.2s;"></div>
+  <div class="b-dot" style="left: 50%; top: 18%; width: 10px; height: 10px; animation-duration: 8s; animation-delay: 2.5s;"></div>
+  <div class="b-dot" style="left: 10%; bottom: 26%; width: 10px; height: 10px; animation-duration: 7.5s; animation-delay: 0.7s;"></div>
+  <div class="k-dot" style="left: 39%; bottom: 8%; width: 8px; height: 8px; animation-duration: 6s; animation-delay: 3s;"></div>
+  <div class="b-dot" style="right: 8%; top: 68%; width: 10px; height: 10px; animation-duration: 7s; animation-delay: 1.8s;"></div>
+  <div class="k-dot" style="right: 18%; bottom: 20%; width: 9px; height: 9px; animation-duration: 8.5s; animation-delay: 0.4s;"></div>
+
+  <!-- Barra superior izquierda con botón para cambiar a Modo Día -->
+  <div class="top-window-bar">
+    <span>Virtual Picture.</span>
+    <div class="meta">
+      <button class="theme-btn" id="themeToggle">LIGHT</button>
+      <span>| 31.03</span>
+      <span class="win-btn">−</span>
+      <span class="win-btn">□</span>
+      <span class="win-btn">×</span>
+    </div>
+  </div>
+
+  <!-- Ventana galería arriba derecha (blur al hover en las 3 fotos) -->
+  <div class="share-card">
+    <div class="share-header">
+      <div class="arrows">
+        <div class="arrow-btn">◀</div>
+        <div class="arrow-btn" style="width: 34px;"></div>
+      </div>
+      <span>リュウ</span>
+      <div class="arrow-btn">▶</div>
+    </div>
+
+    <div class="share-grid">
+      <div class="share-thumb"><img src="https://u.cubeupload.com/xGabriela17/RYU3.png" alt="thumb 1"></div>
+      <div class="share-thumb"><img src="https://u.cubeupload.com/xGabriela17/RYU1.png" alt="thumb 2"></div>
+      <div class="share-thumb"><img src="https://u.cubeupload.com/xGabriela17/RYU2.png" alt="thumb 3"></div>
+    </div>
+
+    <div class="share-footer">
+      <span>22.12</span>
+      <span>| 2k25</span>
+      <span>日本</span>
+      <span>東京</span>
+      <span>2 p.m</span>
+    </div>
+
+    <div class="command-tag">#115689375</div>
+  </div>
+
+  <!-- Personaje principal izquierda -->
+  <div class="character-wrap">
+    <img src="https://u.cubeupload.com/xGabriela17/asdfasdf.png" alt="Character">
+  </div>
+
+  <div class="user-pill">ɴᴏ ʟɪɪɢʜᴛ ʟᴇғᴛ ɪɴsɪᴅᴇ</div>
+  <div class="a-man-box">[DAZAI]</div>
+
+  <!-- Ventana central: Datos arriba y 2 carpetas abajo -->
+  <div class="loading-card">
+    <div class="loading-bar">Loading<span class="dots"></span></div>
+
+    <div class="info-row">Nickname: Ryu</div>
+    <div class="info-row">Status: Lost inside me</div>
+
+    <!-- Carpeta 1: abre Reproductor -->
+    <div class="file-row" onclick="openModal('playerModal')">
+      <div class="file-icon"></div>
+      <div class="file-meta">
+        <strong>Audio_Player.mp3</strong>
+        <span>Click to play</span>
+      </div>
+    </div>
+
+    <!-- Carpeta 2: abre Links -->
+    <div class="file-row" onclick="openModal('linksModal')">
+      <div class="file-icon"></div>
+      <div class="file-meta">
+        <strong>Friends.me</strong>
+        <span>Click to open</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reproductor (arrastrable) -->
+  <div class="modal-card" id="playerModal">
+    <div class="modal-bar" data-drag="playerModal">
+      <span>Audio_Player.mp3</span>
+      <button class="modal-close" onclick="closeModal('playerModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="track-title">Famous Last Words</div>
+      <div class="track-artist">My Chemical Romance</div>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="player-controls">
+        <button class="play-btn" id="playBtn">PLAY</button>
+        <span class="time-readout" id="timeReadout">0:00 / 0:00</span>
+      </div>
+      <audio id="audioEl" preload="metadata" src="https://dl.dropbox.com/scl/fi/95ki3p3gn44ypeni5dlaf/My-Chemical-Romance-Famous-Last-Words-Official-Music-Video-HD-My-Chemical-Romance.mp3?rlkey=jf66qfhdfhs6uqbhleqxpfmvn&st=5liekmkm&raw=1"></audio>
+    </div>
+  </div>
+
+  <!-- Modal Links (arrastrable) -->
+  <div class="modal-card" id="linksModal">
+    <div class="modal-bar" data-drag="linksModal">
+      <span>友人</span>
+      <button class="modal-close" onclick="closeModal('linksModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="link-list">
+        <a class="link-item" href="https://xat.me/iDaviiessx" target="_blank" rel="noopener">
+          <span>[X] Sivi</span><span>→</span>
+        </a>
+        <a class="link-item" href="https://xat.me/Nyxess" target="_blank" rel="noopener">
+          <span>[X] Scar</span><span>→</span>
+        </a>
+        <a class="link-item" href="https://xat.me/Frieren" target="_blank" rel="noopener">
+          <span>[X] Drugs</span><span>→</span>
+        </a>
+        <a class="link-item" href="https://xat.me/Kiri" target="_blank" rel="noopener">
+          <span>[X] Kiri</span><span>→</span>
+        </a>
+        <a class="link-item" href="https://xat.me/xChocolata" target="_blank" rel="noopener">
+          <span>[X] Lala</span><span>→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barras de estado animadas (más lentas) -->
+  <div class="signal-bars">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <!-- Caja inferior derecha -->
+  <div class="unstable-box">だざい</div>
+</div>
+
+<script>
+  // Botón de Modo Nocturno / Día
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const isDark = document.body.classList.toggle('dark-mode');
+    themeToggle.textContent = isDark ? 'LIGHT' : 'DARK';
+  });
+
+  function openModal(id) {
+    document.querySelectorAll('.modal-card').forEach(m => m.classList.remove('open'));
+    const modal = document.getElementById(id);
+    modal.classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Hacer arrastrables las ventanas modales desde su barra superior
+  document.querySelectorAll('.modal-bar[data-drag]').forEach(bar => {
+    const modal = document.getElementById(bar.getAttribute('data-drag'));
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let initLeft = 0, initTop = 0;
+
+    function onStart(clientX, clientY, target) {
+      if (target.closest('.modal-close')) return;
+      isDragging = true;
+      modal.classList.add('dragging');
+      const rect = modal.getBoundingClientRect();
+      startX = clientX;
+      startY = clientY;
+      initLeft = rect.left + rect.width / 2;
+      initTop = rect.top + rect.height / 2;
+    }
+
+    function onMove(clientX, clientY) {
+      if (!isDragging) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      modal.style.left = `${initLeft + dx}px`;
+      modal.style.top = `${initTop + dy}px`;
+    }
+
+    function onEnd() {
+      isDragging = false;
+      modal.classList.remove('dragging');
+    }
+
+    bar.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY, e.target));
+    window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onEnd);
+
+    bar.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      onStart(t.clientX, t.clientY, e.target);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      const t = e.touches[0];
+      onMove(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', onEnd);
+  });
+
+  // Lógica del reproductor
+  const audioEl = document.getElementById('audioEl');
+  const playBtn = document.getElementById('playBtn');
+  const progressFill = document.getElementById('progressFill');
+  const progressWrap = document.getElementById('progressWrap');
+  const timeReadout = document.getElementById('timeReadout');
+
+  function formatTime(sec) {
+    if (isNaN(sec)) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (!audioEl.src) {
+      playBtn.textContent = 'NO AUDIO';
+      return;
+    }
+    if (audioEl.paused) {
+      audioEl.play();
+      playBtn.textContent = 'PAUSE';
+    } else {
+      audioEl.pause();
+      playBtn.textContent = 'PLAY';
+    }
+  });
+
+  audioEl.addEventListener('timeupdate', () => {
+    const pct = audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
+    progressFill.style.width = `${pct}%`;
+    timeReadout.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+  });
+
+  audioEl.addEventListener('ended', () => {
+    playBtn.textContent = 'PLAY';
+    progressFill.style.width = '0%';
+  });
+
+  progressWrap.addEventListener('click', (e) => {
+    if (!audioEl.duration) return;
+    const rect = progressWrap.getBoundingClientRect();
+    const pos = (e.clientX - rect.left) / rect.width;
+    audioEl.currentTime = pos * audioEl.duration;
+  });
+</script>
+
+</body>
+</html>
