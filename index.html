@@ -753,6 +753,130 @@
       padding: 5px 12px;
     }
   }
+
+  /* ================= MÓVIL GIRADO (HORIZONTAL / LANDSCAPE) ================= */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .top-window-bar {
+      top: 6px;
+      left: 10px;
+      padding: 4px 8px;
+      font-size: 10px;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      padding: 2px 6px;
+      font-size: 8px;
+    }
+
+    .character-wrap {
+      left: 1%;
+      width: 34%;
+      height: 88%;
+    }
+
+    .user-pill {
+      left: 18%;
+      bottom: 28%;
+      font-size: 8px;
+      padding: 4px 8px;
+    }
+
+    .a-man-box {
+      left: 2%;
+      bottom: 5%;
+      font-size: 16px;
+      padding: 4px 10px;
+    }
+
+    .share-card {
+      top: 6px;
+      right: 10px;
+      width: clamp(220px, 34vw, 320px);
+    }
+
+    .share-header {
+      padding: 4px 10px;
+      font-size: 10px;
+    }
+
+    .nav-bar {
+      width: 24px;
+      height: 12px;
+    }
+
+    .arrow-btn {
+      width: 14px;
+      height: 12px;
+      font-size: 7px;
+    }
+
+    .share-grid {
+      gap: 5px;
+      padding: 2px 10px 6px;
+    }
+
+    .share-footer {
+      font-size: 7.5px;
+      padding: 3px 8px;
+    }
+
+    .command-tag {
+      bottom: -16px;
+      font-size: 12px;
+      padding: 1px 10px;
+    }
+
+    .loading-card {
+      left: 38%;
+      top: 22%;
+      width: clamp(175px, 24vw, 230px);
+      animation: none;
+    }
+
+    .loading-bar {
+      padding: 6px 10px;
+      font-size: 10px;
+    }
+
+    .info-row {
+      padding: 5px 10px;
+      font-size: 9.5px;
+    }
+
+    .file-row {
+      padding: 6px 10px;
+      gap: 8px;
+    }
+
+    .file-icon {
+      width: 20px;
+      height: 15px;
+    }
+
+    .file-meta strong {
+      font-size: 9px;
+    }
+
+    .file-meta span {
+      font-size: 7px;
+    }
+
+    .signal-bars {
+      right: 14%;
+      bottom: 4%;
+      gap: 8px;
+    }
+
+    .signal-bars span:nth-child(1) { height: 22px; }
+    .signal-bars span:nth-child(2) { height: 36px; }
+    .signal-bars span:nth-child(3) { height: 50px; }
+
+    .unstable-box {
+      font-size: 18px;
+      padding: 4px 12px;
+    }
+  }
 </style>
 </head>
 <body class="dark-mode">
@@ -1036,6 +1160,32 @@
     const pos = (e.clientX - rect.left) / rect.width;
     audioEl.currentTime = pos * audioEl.duration;
   });
+
+  // Si el usuario activa "Sitio para computadoras" en el celular vertical,
+  // ajustamos el zoom del canvas para que se vea igual de grande y proporcional.
+  function fixMobileDesktopMode() {
+    const isPortrait = window.matchMedia("(orientation: portrait)").matches;
+    const isSmallDevice = window.screen.width <= 768;
+    const isDesktopMode = isPortrait && isSmallDevice && window.innerWidth > 768;
+
+    const canvas = document.querySelector('.canvas');
+    if (isDesktopMode) {
+      const scale = window.innerWidth / 390; // 390px es el ancho base móvil
+      canvas.style.width = '390px';
+      canvas.style.height = `${window.innerHeight / scale}px`;
+      canvas.style.transform = `scale(${scale})`;
+      canvas.style.transformOrigin = 'top left';
+    } else {
+      canvas.style.width = '';
+      canvas.style.height = '';
+      canvas.style.transform = '';
+      canvas.style.transformOrigin = '';
+    }
+  }
+
+  window.addEventListener('resize', fixMobileDesktopMode);
+  window.addEventListener('orientationchange', fixMobileDesktopMode);
+  fixMobileDesktopMode();
 </script>
 
 </body>
