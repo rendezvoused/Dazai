@@ -69,6 +69,26 @@
     transition: background-color 0.3s ease;
   }
 
+  /* Textura de grano y viñeta sutil tipo póster impreso */
+  .canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .canvas::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.28) 100%);
+  }
+
   /* ================= ANIMACIONES ================= */
   @keyframes floatWindow {
     0%, 100% { transform: translateY(0px); }
@@ -256,7 +276,7 @@
     z-index: 7;
   }
 
-  /* ================= VENTANA GALERÍA ARRIBA DERECHA (AJUSTADA) ================= */
+  /* ================= VENTANA GALERÍA ARRIBA DERECHA ================= */
   .share-card {
     position: absolute;
     top: 3%;
@@ -318,20 +338,20 @@
     object-fit: cover;
     filter: grayscale(100%) contrast(1.1);
     display: block;
-    transition: filter 0.3s ease, transform 0.3s ease;
+    transition: filter 0.35s ease, transform 0.35s ease;
   }
 
   .share-thumb:hover img {
-    filter: grayscale(100%) contrast(1.1) blur(3.5px);
+    filter: grayscale(0%) contrast(1.05);
     transform: scale(1.06);
   }
 
   .share-footer {
     display: flex;
     justify-content: space-between;
-    padding: 4px 14px;
+    padding: 5px 14px;
     border-top: var(--border-thin);
-    font-size: 9px;
+    font-size: 10px;
     color: var(--muted);
     font-weight: 500;
   }
@@ -438,7 +458,7 @@
 
   .file-meta span {
     display: block;
-    font-size: 8.5px;
+    font-size: 9.5px;
     color: var(--muted);
   }
 
@@ -543,9 +563,11 @@
     padding: 6px 14px;
     font-family: 'Space Mono', monospace;
     font-size: 11px;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 
-  .play-btn:hover {
+  .play-btn:hover,
+  .play-btn.playing {
     background: var(--burgundy);
     border-color: var(--burgundy);
     color: #fff;
@@ -584,7 +606,7 @@
     border-color: var(--burgundy);
   }
 
-  /* ================= BARRAS DE ESTADO (LENTAS) Y UNSTABLE ================= */
+  /* ================= BARRAS DE ESTADO (VINCULADAS AL AUDIO) Y UNSTABLE ================= */
   .signal-bars {
     position: absolute;
     right: 6%;
@@ -600,6 +622,7 @@
     border: 1.5px solid var(--ui-border);
     background: var(--card-bg);
     transform-origin: bottom center;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   }
 
   .signal-bars span:nth-child(1) {
@@ -619,6 +642,26 @@
     background: var(--burgundy);
     border-color: var(--burgundy);
     animation: eqBar 4.4s ease-in-out infinite 0.25s;
+  }
+
+  /* Cuando la música está sonando, se aceleran y se iluminan */
+  .signal-bars.active span:nth-child(1) {
+    animation-duration: 0.75s;
+    background: var(--burgundy);
+    border-color: var(--burgundy);
+    box-shadow: 0 0 8px rgba(138, 15, 40, 0.55);
+  }
+
+  .signal-bars.active span:nth-child(2) {
+    animation-duration: 0.55s;
+    background: var(--burgundy);
+    border-color: var(--burgundy);
+    box-shadow: 0 0 10px rgba(138, 15, 40, 0.65);
+  }
+
+  .signal-bars.active span:nth-child(3) {
+    animation-duration: 0.65s;
+    box-shadow: 0 0 12px rgba(138, 15, 40, 0.75);
   }
 
   .unstable-box {
@@ -674,7 +717,7 @@
     }
 
     .share-footer {
-      font-size: 8px;
+      font-size: 8.5px;
       padding: 4px 10px;
     }
 
@@ -726,7 +769,7 @@
     }
 
     .file-meta span {
-      font-size: 7px;
+      font-size: 7.5px;
     }
 
     .modal-card {
@@ -927,7 +970,7 @@
     </div>
   </div>
 
-  <!-- Ventana galería arriba derecha (ajustada a tu referencia) -->
+  <!-- Ventana galería arriba derecha -->
   <div class="share-card">
     <div class="share-header">
       <div class="nav-group">
@@ -963,7 +1006,7 @@
     <img src="https://u.cubeupload.com/xGabriela17/asdfasdf.png" alt="Character">
   </div>
 
-  <div class="user-pill">ɴᴏ ʟɪɪɢʜᴛ ʟᴇғᴛ ɪɴsɪᴅᴇ</div>
+  <div class="user-pill">ɴᴏ ʟɪɢʜᴛ ʟᴇғᴛ ɪɴsɪᴅᴇ</div>
   <div class="a-man-box">[DAZAI]</div>
 
   <!-- Ventana central: Datos arriba y 2 carpetas abajo -->
@@ -1039,8 +1082,8 @@
     </div>
   </div>
 
-  <!-- Barras de estado animadas (más lentas) -->
-  <div class="signal-bars">
+  <!-- Barras de estado animadas (se aceleran y se iluminan al reproducir) -->
+  <div class="signal-bars" id="signalBars">
     <span></span>
     <span></span>
     <span></span>
@@ -1115,12 +1158,13 @@
     window.addEventListener('touchend', onEnd);
   });
 
-  // Lógica del reproductor
+  // Lógica del reproductor + vinculación con las barras de señal
   const audioEl = document.getElementById('audioEl');
   const playBtn = document.getElementById('playBtn');
   const progressFill = document.getElementById('progressFill');
   const progressWrap = document.getElementById('progressWrap');
   const timeReadout = document.getElementById('timeReadout');
+  const signalBars = document.getElementById('signalBars');
 
   function formatTime(sec) {
     if (isNaN(sec)) return '0:00';
@@ -1137,9 +1181,13 @@
     if (audioEl.paused) {
       audioEl.play();
       playBtn.textContent = 'PAUSE';
+      playBtn.classList.add('playing');
+      signalBars.classList.add('active');
     } else {
       audioEl.pause();
       playBtn.textContent = 'PLAY';
+      playBtn.classList.remove('playing');
+      signalBars.classList.remove('active');
     }
   });
 
@@ -1151,6 +1199,8 @@
 
   audioEl.addEventListener('ended', () => {
     playBtn.textContent = 'PLAY';
+    playBtn.classList.remove('playing');
+    signalBars.classList.remove('active');
     progressFill.style.width = '0%';
   });
 
@@ -1161,8 +1211,7 @@
     audioEl.currentTime = pos * audioEl.duration;
   });
 
-  // Si el usuario activa "Sitio para computadoras" en el celular vertical,
-  // ajustamos el zoom del canvas para que se vea igual de grande y proporcional.
+  // Ajuste automático cuando activan "Sitio para computadoras" en el celular vertical
   function fixMobileDesktopMode() {
     const isPortrait = window.matchMedia("(orientation: portrait)").matches;
     const isSmallDevice = window.screen.width <= 768;
@@ -1170,7 +1219,7 @@
 
     const canvas = document.querySelector('.canvas');
     if (isDesktopMode) {
-      const scale = window.innerWidth / 390; // 390px es el ancho base móvil
+      const scale = window.innerWidth / 390;
       canvas.style.width = '390px';
       canvas.style.height = `${window.innerHeight / scale}px`;
       canvas.style.transform = `scale(${scale})`;
