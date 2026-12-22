@@ -248,17 +248,17 @@
     filter: drop-shadow(-8px -4px 0 var(--burgundy)) saturate(0.62) brightness(0.78) contrast(1.02);
   }
 
-  .user-pill {
+ .user-pill {
     position: absolute;
     left: 27%;
-    bottom: 33%;
+    bottom: 24%;
     background: var(--bar-bg);
     color: var(--bar-text);
     font-family: 'Space Mono', monospace;
     font-size: clamp(9px, 0.9vw, 12px);
     padding: 6px 12px;
     border: 1px solid var(--ui-border);
-    z-index: 7;
+    z-index: 7; /* Adelante del personaje */
     white-space: nowrap;
   }
 
@@ -782,6 +782,7 @@
       bottom: 12.5%;
       font-size: 9px;
       padding: 4px 9px;
+      z-index: 7;
     }
 
     .a-man-box {
@@ -819,10 +820,11 @@
     }
 
     .user-pill {
-      left: 18%;
-      bottom: 28%;
+      left: 12%;
+      bottom: 22%;
       font-size: 8px;
-      padding: 4px 8px;
+      padding: 4px 8px 4px 14px;
+      z-index: 3;
     }
 
     .a-man-box {
